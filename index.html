@@ -1,0 +1,316 @@
+<!doctype html><html lang="nl"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mijn Wijnkelder | Online aanvullen</title><style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#253631;background:#f5f6f1}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 14px;background:#e4ebe7;color:#183a31;font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #bc9150}button.primary{background:#245c4a;color:white}button.danger{color:#9b3333;background:#f9e7e6}button.active{background:#245c4a;color:white}header{background:linear-gradient(120deg,#173d32,#32634a);color:white;padding:20px max(16px,calc((100vw - 1000px)/2));}header h1{margin:0;font-size:25px}header p{margin:6px 0 0;color:#d4e6db;font-size:13px}main{max-width:1000px;margin:0 auto;padding:17px 14px 92px}.nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}.nav button{font-size:13px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card,.panel,.wine{background:white;border:1px solid #e2e8e3;border-radius:16px;padding:16px;box-shadow:0 2px 10px #183d3010}.card small{color:#728076}.card strong{display:block;font-size:25px;color:#1c5a40;margin-top:4px}.panel{margin-top:14px}.panel h2{margin:0 0 12px;font-size:19px}.muted{color:#68776d;font-size:13px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.toolbar input{flex:2 1 190px}.toolbar select{flex:1 1 140px}input,select,textarea{width:100%;border:1px solid #cbd7cf;border-radius:10px;padding:10px;background:white;color:#263934;min-width:0}label{display:block;font-size:12px;font-weight:700;color:#466254;margin:0 0 5px}textarea{min-height:72px}.list{display:grid;gap:10px}.wine{display:flex;justify-content:space-between;gap:8px;align-items:center}.wine h3{margin:0 0 3px;font-size:17px;color:#214d3c}.wine p{margin:4px 0;font-size:13px;color:#64766a}.wine button{flex-shrink:0}.pill{display:inline-block;background:#e9f4ec;border-radius:20px;padding:3px 9px;font-size:11px;color:#296347;margin:4px 4px 0 0}.pill.warn{background:#fff3dc;color:#8e5d23}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.empty{padding:22px;text-align:center;color:#738278;background:white;border-radius:15px}.note{margin:10px 0;background:#fff4da;border-left:4px solid #d39f3a;border-radius:8px;padding:11px;font-size:13px}.hide{display:none!important}.section{margin:16px 0 8px;font-weight:800;color:#295540}.log{border-bottom:1px solid #eee;padding:10px 0}.log:last-child{border:0}dialog{border:0;max-height:90dvh;overflow:auto;border-radius:17px;width:min(650px,95vw);box-shadow:0 25px 80px #0005;padding:22px}dialog::backdrop{background:#10281c99}.close{float:right}.statsrow{display:flex;justify-content:space-between;gap:8px;margin:8px 0;font-size:14px}.helper{font-size:12px;color:#718076}footer{font-size:12px;color:#60766c;text-align:center;margin:22px auto;max-width:720px}@media(min-width:700px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.nav{gap:10px}.nav button{font-size:14px}}@media(max-width:420px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.wine{align-items:flex-start;flex-direction:column}.wine button{align-self:flex-end}}
+</style></head><body><header><h1>🍷 Mijn Wijnkelder</h1><p>Persoonlijke wijnbibliotheek, voorraad en drinkgeschiedenis</p></header><main><div id="nav" class="nav"><button data-tab="dashboard" class="active">🏠 Overzicht</button><button data-tab="kelder">📦 Mijn kelder</button><button data-tab="bibliotheek">🍇 Bibliotheek</button><button data-tab="historiek">📚 Geschiedenis</button><button data-tab="toevoegen">＋ Wijn toevoegen</button><button data-tab="gegevens">⚙️ Gegevens</button></div><div id="content" aria-live="polite"></div><footer>Versie 4: etiketherkenning én online zoeken toegevoegd via Open Food Facts. Gegevens blijven lokaal in je browser; cloudsync, actuele prijzen en Vivino-scores zijn niet online gekoppeld.</footer></main>
+<dialog id="editDialog"><button class="close" type="button" id="closeDialog" aria-label="Sluiten">✕</button><h2 id="dialogTitle">Wijn bewerken</h2><form id="wineForm"><input type="hidden" name="id"><div class="note" style="background:#edf6f0;border-color:#3c9870"><b>🔎 Automatisch aanvullen vanuit je bestaande wijnbibliotheek</b><p class="muted">Zoek op wijnnaam, wijnhuis of jaargang. Selecteer een treffende wijn om de gegevens over te nemen. Vooraf eerst je Vivino CSV importeren via Gegevens.</p><div class="toolbar"><input id="quickLookup" type="search" placeholder="Typ bv. Amarone, Barolo of wijnnaam..." autocomplete="off"><button id="lookupButton" type="button" class="primary">Zoeken</button></div><div id="lookupFeedback" class="helper" aria-live="polite"></div><div id="lookupResults" class="list" style="max-height:190px;overflow:auto;margin-top:8px"></div></div><div class="note" id="onlinePanel" style="background:#eef6fc;border-color:#b9d3e8;margin:12px 0">
+  <b>🌐 Ontbrekende wijngegevens online opzoeken</b>
+  <p class="muted">Doorzoek Open Food Facts op basis van wijnnaam en wijnhuis. Controleer de juiste wijn en jaargang; alleen lege velden worden aangevuld. Geen automatische Vivino-scores, prijzen of drinkvensters.</p>
+  <div class="toolbar">
+    <input id="onlineQuery" type="search" placeholder="Wijnnaam of wijnhuis" aria-label="Online zoekterm">
+    <button id="onlineFind" type="button" class="primary">🌍 Zoek online</button>
+    <button id="onlineFromForm" type="button">Gebruik ingevulde wijn</button>
+  </div>
+  <div id="onlineStatus" class="helper" role="status" aria-live="polite">Vul eerst wijnnaam en eventueel wijnhuis in.</div>
+  <div id="onlineMatches" class="list" style="max-height:260px;overflow-y:auto;margin-top:8px"></div>
+</div><div class="grid"><div><label>Wijnnaam *</label><input name="name" required maxlength="160"></div><div><label>Jaargang</label><input name="vintage" type="number" min="1900" max="2100" placeholder="bijv. 2020"></div><div><label>Wijnhuis</label><input name="winery" maxlength="120"></div><div><label>Druiven (gescheiden met komma's)</label><input name="grapes" placeholder="Tempranillo, Garnacha"></div><div><label>Land</label><input name="country"></div><div><label>Regio</label><input name="region"></div><div><label>Wijntype</label><select name="type"><option>Rood</option><option>Wit</option><option>Rosé</option><option>Mousserend</option><option>Dessert</option><option>Overig</option></select></div><div><label>Vivino-score /5</label><input name="rating" type="number" min="0" max="5" step="0.1"></div><div><label>Mijn score /5</label><input name="ownRating" type="number" min="0" max="5" step="0.1"></div><div><label>Aantal flessen in kelder</label><input name="stock" type="number" min="0" max="99999" step="1" value="0"></div><div><label>Aankoopprijs per fles (€)</label><input name="price" type="number" min="0" step="0.01"></div><div><label>Geschatte marktprijs per fles (€)</label><input name="market" type="number" min="0" step="0.01"></div><div><label>Op dronk vanaf (jaar)</label><input name="from" type="number" min="1900" max="2200"></div><div><label>Op dronk tot (jaar)</label><input name="to" type="number" min="1900" max="2200"></div><div><label>Bewaarlocatie</label><input name="location" placeholder="Bijv. rek A3"></div><div><label>Vivino-link</label><input name="link" type="url" placeholder="https://www.vivino.com/wines/..."></div><div class="wide"><label>Foto van etiket (optioneel)</label><input id="photoInput" type="file" accept="image/*" capture="environment"><small class="helper">Maak een foto met je iPhone of kies een bestaande foto. Etikettekst wordt op je toestel herkend via Tesseract.js; een internetverbinding is nodig om de herkenningssoftware te laden. Grote foto’s worden niet bij de wijn opgeslagen.</small>
+<div id="ocrPanel" style="margin-top:12px;border:1px solid #cedfd4;border-radius:14px;padding:12px;background:#f7fbf8">
+  <div class="toolbar" style="align-items:center">
+    <button type="button" class="primary" id="recognizeLabel">📷 Herken etiket</button>
+    <span id="ocrStatus" role="status" aria-live="polite" class="helper">Kies eerst een etiketfoto.</span>
+  </div>
+  <img id="ocrPreview" alt="Voorbeeld van gekozen wijnetiket" style="display:none;max-width:100%;max-height:210px;border-radius:10px;margin-bottom:10px;object-fit:contain">
+  <div id="ocrResults" hidden>
+    <label for="ocrRaw">Herkende etikettekst (aanpasbaar)</label>
+    <textarea id="ocrRaw" rows="5" placeholder="Hier verschijnt de gevonden tekst"></textarea>
+    <div class="toolbar" style="margin-top:8px"><button type="button" id="ocrParse">🔎 Maak voorstellen uit tekst</button></div>
+    <p class="muted">Controleer elk voorstel: tekstherkenning kan wijnnamen, jaargangen en wijnhuizen verwisselen.</p>
+    <div class="grid">
+      <div><label for="ocrName">Voorstel wijnnaam</label><input id="ocrName" placeholder="Vul aan indien nodig"></div>
+      <div><label for="ocrVintage">Voorstel jaargang</label><input id="ocrVintage" inputmode="numeric" placeholder="bijv. 2020"></div>
+      <div><label for="ocrWinery">Voorstel wijnhuis</label><input id="ocrWinery" placeholder="Vul aan indien nodig"></div>
+      <div><label for="ocrGrapes">Druiven (alleen als op etiket vermeld)</label><input id="ocrGrapes"></div>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button type="button" class="primary" id="ocrApply">✓ Neem voorstellen over</button>
+      <button type="button" id="ocrSearch">🔍 Zoek in mijn bibliotheek</button>
+    </div>
+    <div id="ocrHint" class="helper" aria-live="polite"></div>
+  </div>
+</div></div><div class="wide"><label>Persoonlijke notities</label><textarea name="notes"></textarea></div></div><div class="actions"><button class="primary" type="submit">Opslaan</button><button type="button" id="cancelDialog">Annuleren</button></div></form></dialog>
+<dialog id="drinkDialog"><button class="close" type="button" id="closeDrink" aria-label="Sluiten">✕</button><h2>🍷 Fles gedronken</h2><p id="drinkName"></p><form id="drinkForm"><label>Datum</label><input id="drinkDate" type="date" required><label>Beoordeling /5 (optioneel)</label><input id="drinkRating" type="number" min="0" max="5" step="0.1"><label>Proefnotitie</label><textarea id="drinkNote"></textarea><div class="actions"><button class="primary" type="submit">Fles registreren</button><button type="button" id="drinkCancel">Annuleren</button></div></form></dialog>
+<script>
+(function(){'use strict';const KEY='paul-wijnkelder-prototype-v1';let db={wines:[],logs:[]},tab='dashboard',query='',filter='alle',editing=null,drinking=null;const $=id=>document.getElementById(id), euro=n=>new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR'}).format(n||0),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);function num(v){const x=Number(v);return Number.isFinite(x)&&x>=0?x:0}function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){alert('Opslaan is niet gelukt. Mogelijk is de browseropslag vol. Exporteer een back-up.');return false}}try{let v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.wines)&&Array.isArray(v.logs))db=v}catch(e){}const content=$('content');const status=w=>w.stock>0?'In mijn kelder':'Bibliotheek / geschiedenis';const wineTitle=w=>`${esc(w.name)}${w.vintage?' · '+esc(w.vintage):''}`;function children(){return db.wines.filter(w=>w.stock>0)}function aggregates(){let a=children();return{bottles:a.reduce((n,w)=>n+num(w.stock),0),cost:a.reduce((n,w)=>n+num(w.stock)*num(w.price),0),market:a.reduce((n,w)=>n+num(w.stock)*num(w.market),0),ready:a.filter(w=>w.from&&w.to&&+w.from<=2026&&+w.to>=2026).length}}function setTab(n){tab=n;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));render();scrollTo({top:0,behavior:'smooth'})}document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+function wineCard(w){let date=w.from&&w.to?`${w.from}–${w.to}`:'Nog niet ingevuld';return `<div class="wine"><div><h3>${wineTitle(w)}</h3><p>${esc(w.winery||'Wijnhuis onbekend')} · ${esc(w.region||w.country||'Regio onbekend')} · ${esc(w.grapes||'Druiven nog niet ingevuld')}</p><span class="pill">${w.stock} fles${w.stock===1?'':'sen'}</span>${w.rating?`<span class="pill">Vivino ${esc(w.rating)}/5</span>`:''}<span class="pill">🍷 ${date}</span>${w.location?`<span class="pill">📍 ${esc(w.location)}</span>`:''}<p>${w.stock>0?'Aankoopwaarde '+euro(w.stock*num(w.price))+' · Geschatte marktwaarde '+euro(w.stock*num(w.market)):''}</p></div><button type="button" data-edit="${esc(w.id)}">Openen ›</button></div>`}
+function listPage(items,heading){return `<section class="panel"><h2>${heading}</h2><div class="toolbar"><input id="search" aria-label="Wijn zoeken" placeholder="Zoek wijn, druif, jaargang, regio..." value="${esc(query)}"><select id="filter" aria-label="Filter op wijntype"><option value="alle">Alle types</option>${['Rood','Wit','Rosé','Mousserend','Dessert','Overig'].map(t=>`<option value="${t}" ${filter===t?'selected':''}>${t}</option>`).join('')}</select></div><div id="wineList"></div></section>`}
+function showList(items){let q=query.trim().toLowerCase(),filtered=items.filter(w=>(filter==='alle'||w.type===filter)&&[w.name,w.winery,w.vintage,w.region,w.country,w.grapes].some(x=>String(x??'').toLowerCase().includes(q)));$('wineList').innerHTML=filtered.length?`<div class="list">${filtered.slice(0,300).map(wineCard).join('')}</div>${filtered.length>300?'<p class="muted">Eerste 300 resultaten. Verfijn de zoekopdracht.</p>':''}`:'<div class="empty">Geen wijnen gevonden. Voeg een wijn toe of wijzig de zoekterm.</div>'}
+function render(){let a=aggregates();if(tab==='dashboard'){content.innerHTML=`<div class="cards"><div class="card"><small>📦 Flessen</small><strong>${a.bottles}</strong></div><div class="card"><small>💶 Aankoopwaarde</small><strong>${euro(a.cost)}</strong></div><div class="card"><small>📈 Marktwaarde*</small><strong>${euro(a.market)}</strong></div><div class="card"><small>🍷 Op dronk**</small><strong>${a.ready}</strong></div></div><section class="panel"><h2>Welkom in je wijnkelder</h2><p>Je bibliotheek bevat <b>${db.wines.length}</b> wijnvermeldingen en je geschiedenis <b>${db.logs.length}</b> geregistreerde flessen.</p><div class="actions"><button class="primary" data-go="toevoegen">＋ Nieuwe wijn</button><button data-go="kelder">Bekijk mijn kelder</button><button data-go="gegevens">Importeer Vivino CSV</button></div><p class="note">* De marktwaarde wordt alleen berekend voor wijnen waarvoor je zelf een geschatte marktprijs invult. Niet-ingevulde prijzen tellen als €0, dus de getoonde waarde kan onvolledig zijn.<br>** Drinkperiodes zijn indicatief; de app verzint geen vensters.</p></section><section class="panel"><h2>Nu op dronk</h2><div class="list">${children().filter(w=>w.from&&w.to&&+w.from<=2026&&+w.to>=2026).slice(0,8).map(wineCard).join('')||'<p class="muted">Nog geen flessen met ingestelde drinkperiode in je kelder.</p>'}</div></section>`}else if(tab==='kelder'){content.innerHTML=listPage(children().sort((a,b)=>a.name.localeCompare(b.name)),'📦 Mijn actieve wijnkelder');showList(children())}else if(tab==='bibliotheek'){content.innerHTML=listPage(db.wines,'🍇 Mijn wijnbibliotheek');showList(db.wines)}else if(tab==='toevoegen'){content.innerHTML=`<section class="panel"><h2>＋ Wijn toevoegen</h2><p>Zoek automatisch gegevens in je geïmporteerde wijnbibliotheek, vul ze handmatig aan en voeg eventueel een etiketfoto toe.</p><button class="primary" id="newWine">Nieuwe wijn invoeren</button><p class="note">Automatisch aanvullen zoekt nu in je eigen geïmporteerde wijnen. Live Vivino-zoekopdrachten, beeldherkenning en cloudkoppeling zijn nog niet aangesloten.</p></section>`}else if(tab==='historiek'){let logs=[...db.logs].sort((a,b)=>b.date.localeCompare(a.date));content.innerHTML=`<section class="panel"><h2>📚 Drinkgeschiedenis</h2><p class="muted">De wijn blijft in de bibliotheek staan als de voorraad op nul komt. Hij verdwijnt dan alleen uit de actieve kelder.</p>${logs.length?logs.map(l=>{let w=db.wines.find(w=>w.id===l.wineId);return `<div class="log"><b>${esc(l.name||w?.name||'Wijn')}</b> ${l.vintage?'· '+esc(l.vintage):''}<div class="muted">${esc(l.date)} ${l.rating?'· '+esc(l.rating)+'/5':''}</div><div>${esc(l.note||'')}</div></div>`}).join(''):'<div class="empty">Nog geen flessen gedronken geregistreerd.</div>'}</section>`}else if(tab==='gegevens'){content.innerHTML=`<section class="panel"><h2>⚙️ Import en back-up</h2><p>Importeer je oorspronkelijke <b>full_wine_list.csv</b> uit Vivino. De bestaande voorraad wordt daarbij niet aangepast als wijnnamen opnieuw voorkomen.</p><label>Vivino CSV-bestand</label><input id="csvimport" type="file" accept=".csv,text/csv"><p class="helper">Wijnnaam, jaargang, wijnhuis, land, regio, Vivino-score en je opmerkingen worden overgenomen. Nieuwe imports komen met voorraad 0. Daarna werkt de zoekfunctie in het toevoegformulier.</p><div class="section">Prijzen automatisch aanvullen</div><p class="muted">Importeer ook <b>user_prices.csv</b> om geregistreerde Vivino-prijzen aan de juiste wijnlink te koppelen. Handmatig ingevoerde prijzen worden niet overschreven.</p><label>Vivino prijzenbestand</label><input id="pricesimport" type="file" accept=".csv,text/csv"><div class="section">Veilig bewaren</div><div class="actions"><button class="primary" id="exportJson">⬇️ Back-up downloaden</button><label style="display:inline-flex;align-items:center;padding:12px;background:#e4ebe7;border-radius:11px;cursor:pointer">⬆️ Back-up terugzetten<input id="restoreJson" type="file" accept=".json,application/json" class="hide"></label></div><p class="note">Je gegevens staan alleen in de browseropslag van dit toestel. Maak regelmatig een back-up. Voor echte cloudsync is een online account en server nodig.</p></section>`}
+content.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openEdit(b.dataset.edit)));content.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.go)));let search=$('search');if(search)search.addEventListener('input',e=>{query=e.target.value;showList(tab==='kelder'?children():db.wines);bindEdit()});let f=$('filter');if(f)f.addEventListener('change',e=>{filter=e.target.value;showList(tab==='kelder'?children():db.wines);bindEdit()});bindEdit();if($('newWine'))$('newWine').addEventListener('click',()=>openEdit());if($('csvimport'))$('csvimport').addEventListener('change',importCSV);if($('pricesimport'))$('pricesimport').addEventListener('change',importPrices);if($('exportJson'))$('exportJson').addEventListener('click',()=>download('Mijn_Wijnkelder_backup.json',JSON.stringify(db,null,2),'application/json'));if($('restoreJson'))$('restoreJson').addEventListener('change',restore)}function bindEdit(){content.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit))}
+function openEdit(id){editing=id||null;let w=db.wines.find(x=>x.id===id)||{};const f=$('wineForm');f.reset();for(let name of ['id','name','vintage','winery','grapes','country','region','type','rating','ownRating','stock','price','market','from','to','location','link','notes']){let field=f.elements.namedItem(name);if(field)field.value=w[name]??(name==='stock'?0:name==='type'?'Rood':'')}$('dialogTitle').textContent=id?'Wijn bewerken':'Nieuwe wijn toevoegen';$('quickLookup').value='';$('lookupResults').innerHTML='';$('lookupFeedback').textContent='';$('editDialog').showModal()};$('closeDialog').onclick=$('cancelDialog').onclick=()=>$('editDialog').close();$('wineForm').addEventListener('submit',async e=>{e.preventDefault();let f=e.currentTarget,v={};for(let n of ['name','winery','grapes','country','region','type','location','link','notes'])v[n]=f.elements.namedItem(n).value.trim();if(!v.name){alert('Wijnnaam is verplicht.');return}for(let n of ['vintage','rating','ownRating','stock','price','market','from','to'])v[n]=f.elements.namedItem(n).value===''?null:num(f.elements.namedItem(n).value);v.stock=Math.floor(Math.min(99999,v.stock||0));v.id=editing||uid();let old=db.wines.find(w=>w.id===editing);if(old)v.photo=old.photo||'';let photo=$('photoInput').files[0];if(photo){if(photo.size>350000){alert('Foto groter dan 350 KB. De wijn wordt zonder nieuwe foto opgeslagen.');}else{v.photo=await new Promise(resolve=>{let fr=new FileReader;fr.onload=()=>resolve(String(fr.result));fr.onerror=()=>resolve(v.photo||'');fr.readAsDataURL(photo)})}}if(old)Object.assign(old,v);else db.wines.unshift(v);if(save()){$('editDialog').close();setTab(v.stock>0?'kelder':'bibliotheek')}});
+function drink(w){if(!w||w.stock<1)return;drinking=w.id;$('drinkName').textContent=`${w.name} ${w.vintage||''} · ${w.stock} flessen beschikbaar`;$('drinkDate').value=new Date().toLocaleDateString('sv-SE');$('drinkRating').value='';$('drinkNote').value='';$('drinkDialog').showModal()}$('closeDrink').onclick=$('drinkCancel').onclick=()=>$('drinkDialog').close();$('drinkForm').onsubmit=e=>{e.preventDefault();let w=db.wines.find(w=>w.id===drinking);if(!w||w.stock<1)return;if(!$('drinkDate').value)return;db.logs.push({id:uid(),wineId:w.id,name:w.name,vintage:w.vintage,date:$('drinkDate').value,rating:$('drinkRating').value||null,note:$('drinkNote').value.trim()});w.stock-=1;if(save()){$('drinkDialog').close();setTab(w.stock===0?'historiek':'kelder')}};
+// Additional controls are created in the edit dialog each time a wine is opened.
+let oldOpen=openEdit;openEdit=function(id){oldOpen(id);let w=db.wines.find(x=>x.id===id);let actions=$('wineForm').querySelector('.actions');let old=$('extraActions');if(old)old.remove();if(w){let extra=document.createElement('div');extra.className='actions';extra.id='extraActions';let take=document.createElement('button');take.type='button';take.textContent='🍷 Fles gedronken';take.disabled=w.stock<1;take.onclick=()=>{$('editDialog').close();drink(db.wines.find(x=>x.id===w.id))};let plus=document.createElement('button');plus.type='button';plus.textContent='＋ 1 fles';plus.onclick=()=>{$('wineForm').elements.stock.value=Math.floor(num($('wineForm').elements.stock.value))+1};extra.append(take,plus);actions.after(extra)}else if(old)old.remove()};
+function download(name,text,mime){let blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function parseCSV(text){let out=[],row=[],cur='',quoted=false;text=text.replace(/^\uFEFF/,'');for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cur+='"';i++}else quoted=!quoted}else if(c===','&&!quoted){row.push(cur);cur=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);if(row.some(x=>x!==''))out.push(row);row=[];cur=''}else cur+=c}if(cur||row.length){row.push(cur);out.push(row)}return out}
+async function importCSV(e){let file=e.target.files[0];if(!file)return;let a=parseCSV(await file.text());if(a.length<2){alert('Geen CSV-rijen gevonden.');return}let heads=a.shift().map(s=>s.trim().toLowerCase()),idx=n=>heads.indexOf(n.toLowerCase()),get=(r,n)=>r[idx(n)]||'';if(idx('Wine name')<0){alert('Dit lijkt geen Vivino full_wine_list.csv te zijn.');return}let known=new Set(db.wines.map(w=>w.link||[w.name,w.vintage,w.winery].join('|').toLowerCase()));let count=0;for(let r of a){let name=get(r,'Wine name').trim();if(!name)continue;let link=get(r,'Link to wine').trim(),vintage=parseInt(get(r,'Vintage'),10)||null,winery=get(r,'Winery').trim(),key=link||[name,vintage,winery].join('|').toLowerCase();if(known.has(key))continue;known.add(key);let type={'Red Wine':'Rood','White Wine':'Wit','Rosé Wine':'Rosé','Sparkling':'Mousserend','Dessert Wine':'Dessert'}[get(r,'Wine type')]||'Overig';db.wines.push({id:uid(),name,winery,vintage,grapes:'',region:get(r,'Region'),country:get(r,'Country'),type,rating:get(r,'Average rating')||null,ownRating:get(r,'Your rating')||null,stock:0,price:null,market:null,from:null,to:null,location:'',link,notes:[get(r,'Your review'),get(r,'Personal Note')].filter(Boolean).join(' | ')});count++}save();alert(count+' nieuwe wijnvermeldingen geïmporteerd. Voorraad staat op 0: vul die in per wijn.');setTab('bibliotheek')}
+async function restore(e){let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!Array.isArray(v.wines)||!Array.isArray(v.logs))throw Error('Ongeldig back-upbestand');if(!confirm('Huidige gegevens vervangen door deze back-up?'))return;db=v;save();setTab('dashboard')}catch(err){alert('Back-up kon niet worden ingelezen: '+err.message)}}// Identify candidates by normalized search. No live Vivino connection is implied.
+function norm(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function lookup(){let q=norm($('quickLookup').value)||norm($('wineForm').elements.name.value);let yr=$('wineForm').elements.vintage.value.trim();if(q.length<2){$('lookupFeedback').textContent='Vul minstens twee letters van de wijnnaam in.';$('lookupResults').innerHTML='';return}let words=q.split(/\s+/).filter(Boolean);let found=db.wines.filter(w=>{let txt=norm([w.name,w.winery,w.region,w.vintage].join(' '));return words.every(word=>txt.includes(word))&&w.id!==editing}).sort((a,b)=>{let ay=String(a.vintage||'')===yr?1:0,by=String(b.vintage||'')===yr?1:0;return by-ay||a.name.localeCompare(b.name)}).slice(0,25);$('lookupFeedback').textContent=found.length?found.length+' mogelijke match(es). Controleer de jaargang voor je kiest.':'Geen match in je lokale bibliotheek. Importeer eerst Vivino of voer de gegevens handmatig in.';$('lookupResults').innerHTML=found.map(w=>`<button type="button" data-pick="${esc(w.id)}" style="text-align:left;background:#f0f5f1;width:100%"><b>${wineTitle(w)}</b><br><small>${esc(w.winery||'Wijnhuis onbekend')} · ${esc(w.region||w.country||'')} · Vivino ${esc(w.rating||'onbekend')}</small></button>`).join('');$('lookupResults').querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{let w=db.wines.find(z=>z.id===x.dataset.pick);if(w)fillMatch(w)})}
+function fillMatch(w){const f=$('wineForm');let fromYear=f.elements.vintage.value;
+let destination=['name','winery','grapes','country','region','type','rating','from','to','link'];
+for(let key of destination){let field=f.elements.namedItem(key);if(field&&w[key]!==null&&w[key]!==undefined&&String(w[key]).trim()!=='')field.value=w[key]}
+if(!fromYear&&w.vintage)f.elements.vintage.value=w.vintage;
+if(fromYear&&w.vintage&&String(w.vintage)!==fromYear){$('lookupFeedback').textContent='Let op: geselecteerde gegevens horen bij jaargang '+w.vintage+'; ingevoerde jaargang '+fromYear+' is behouden. Controleer de gegevens.'}else $('lookupFeedback').textContent='Gegevens aangevuld vanuit je bibliotheek. Je voorraad, aankoopprijs, marktprijs en persoonlijke notities blijven onaangeroerd.';
+$('lookupResults').innerHTML=''}
+$('lookupButton').addEventListener('click',lookup);$('quickLookup').addEventListener('input',()=>{if($('quickLookup').value.trim().length>=3)lookup();else $('lookupResults').innerHTML=''})
+async function importPrices(e){let file=e.target.files[0];if(!file)return;let csv=parseCSV(await file.text());if(csv.length<2){alert('Geen prijzen gevonden.');return}let heads=csv.shift().map(s=>s.trim().toLowerCase()),ix=name=>heads.indexOf(name.toLowerCase());if(ix('Link to wine')<0||ix('Wine price')<0){alert('Dit lijkt geen Vivino user_prices.csv te zijn.');return}let map=new Map();for(let r of csv){let link=(r[ix('Link to wine')]||'').trim(),raw=(r[ix('Wine price')]||'').trim();let m=raw.match(/^EUR\s+([0-9]+(?:[.,][0-9]+)?)$/i);if(link&&m)map.set(link,num(m[1].replace(',','.')))}let changed=0;for(let w of db.wines){if(w.link&&map.has(w.link)&&(w.price===null||w.price===''||w.price===undefined)){w.price=map.get(w.link);changed++}}save();alert(map.size+' geregistreerde prijzen in het bestand; '+changed+' wijnvermeldingen werden automatisch aangevuld.');render()}
+render();
+})();
+</script><script>
+/* Etiketmodule V3: laadt de OCR-code uitsluitend na een uitdrukkelijke klik. */
+(function () {
+'use strict';
+const byId = id => document.getElementById(id);
+const input = byId('photoInput');
+const status = byId('ocrStatus');
+const preview = byId('ocrPreview');
+const results = byId('ocrResults');
+const dlg = byId('editDialog');
+let photoURL = null;
+let busy = false;
+let loadPromise = null;
+const common = /^(?:vin|vino|wine|wines|red wine|white wine|rose|rosé|brut|dry|secco|riserva|reserva|superiore|docg?|igt|aoc|appellation|controlled|denominazione|d'origine|prodotto|produce|product|bottled|mis en bouteille|alc\.?|vol\.?|italia|italy|france|españa|spain|portugal|750\s?ml|75\s?cl|1\s?l|20\d\d)$/i;
+const grapes = ['Cabernet Sauvignon','Cabernet Franc','Merlot','Pinot Noir','Pinot Grigio','Pinot Gris','Chardonnay','Sauvignon Blanc','Syrah','Shiraz','Grenache','Garnacha','Tempranillo','Sangiovese','Nebbiolo','Barbera','Primitivo','Malbec','Riesling','Gewürztraminer','Viognier','Mourvèdre','Montepulciano','Corvina','Rondinella','Glera','Chenin Blanc','Albariño','Verdejo','Touriga Nacional','Zinfandel','Petit Verdot','Carménère'];
+const norm = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const clean = value => String(value || '').replace(/[^\p{L}\p{N} .,'’&/\-]/gu,' ').replace(/\s+/g,' ').trim();
+function showMessage(text) { status.textContent = text; }
+function resetOCR() {
+  results.hidden = true;
+  byId('ocrRaw').value = '';
+  for (const id of ['ocrName','ocrVintage','ocrWinery','ocrGrapes']) byId(id).value='';
+  byId('ocrHint').textContent = '';
+  if (photoURL) { URL.revokeObjectURL(photoURL); photoURL = null; }
+  preview.style.display = 'none';
+  preview.removeAttribute('src');
+  showMessage('Kies eerst een etiketfoto.');
+}
+input.addEventListener('change', () => {
+  resetOCR();
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showMessage('Kies een geldig afbeeldingsbestand.'); return; }
+  photoURL = URL.createObjectURL(file);
+  preview.src = photoURL;
+  preview.style.display = 'block';
+  showMessage('Foto klaar. Tik op “Herken etiket”.');
+});
+// Bij opnieuw openen van het invoerformulier mogen de vorige herkenningsvoorstellen niet blijven staan.
+dlg.addEventListener('close', () => { resetOCR(); input.value = ''; });
+dlg.addEventListener('click', e => {
+  if (e.target === dlg) return;
+});
+function loadOCR() {
+  if (window.Tesseract && window.Tesseract.createWorker) return Promise.resolve(window.Tesseract);
+  if (loadPromise) return loadPromise;
+  loadPromise = new Promise((resolve,reject) => {
+    const tag=document.createElement('script');
+    tag.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    tag.async=true;
+    tag.onload=() => window.Tesseract && window.Tesseract.createWorker ? resolve(window.Tesseract) : reject(new Error('OCR-bibliotheek niet beschikbaar'));
+    tag.onerror=() => reject(new Error('De OCR-software kon niet worden geladen. Controleer je internetverbinding.'));
+    document.head.appendChild(tag);
+  }).catch(error => { loadPromise=null; throw error; });
+  return loadPromise;
+}
+async function prepareImage(file) {
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) return file;
+  try {
+    const max=2000, factor=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*factor));
+    canvas.height=Math.max(1,Math.round(bitmap.height*factor));
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    return canvas;
+  } finally { bitmap.close(); }
+}
+function extractSuggestions(text) {
+  const lines = text.split(/\r?\n/).map(clean).filter(x => x.length>1 && x.length<110);
+  const yearMatch = text.match(/\b(?:19[5-9]\d|20\d\d)\b/g) || [];
+  const years=yearMatch.map(Number).filter(n => n >= 1950 && n <= new Date().getFullYear()+1);
+  // Lange product-/wettelijke teksten zijn geen wijnnaam.
+  const candidates=lines.filter(line => !common.test(line) && !/\b(?:%\s*vol|ml|cl|bottled|product of|contains sulfites|contient des sulfites|sulphites|www\.|\.com)\b/i.test(line) && !/^\d+[.,]?\d*\s*(?:%|cl|ml|l)?$/i.test(line));
+  const year = years.length ? String(years[0]) : '';
+  const nameCandidates=candidates.filter(x => norm(x)!==year && !/^\d{4}$/.test(x));
+  // Aangenomen volgorde is slechts een controleerbaar voorstel, geen feitenbron.
+  let name = nameCandidates[1] || nameCandidates[0] || '';
+  let winery = nameCandidates[0] && nameCandidates[0] !== name ? nameCandidates[0] : '';
+  const foundGrapes=grapes.filter(g => new RegExp('\\b'+norm(g).replace(/ /g,'\\s+')+'\\b','i').test(norm(text)));
+  return { name, winery, year, grapes:foundGrapes.join(', ') };
+}
+function parseText() {
+  const text=byId('ocrRaw').value;
+  const a=extractSuggestions(text);
+  byId('ocrName').value=a.name;
+  byId('ocrVintage').value=a.year;
+  byId('ocrWinery').value=a.winery;
+  byId('ocrGrapes').value=a.grapes;
+  byId('ocrHint').textContent='Voorstellen gemaakt. Pas indien nodig de velden hierboven aan vóór overnemen.';
+}
+byId('ocrParse').addEventListener('click',parseText);
+byId('recognizeLabel').addEventListener('click',async () => {
+  const file=input.files && input.files[0];
+  if(busy) return;
+  if(!file || !file.type.startsWith('image/')) {showMessage('Selecteer eerst een etiketfoto.');return;}
+  busy=true;byId('recognizeLabel').disabled=true;
+  let worker;
+  try {
+    showMessage('Herkenningssoftware laden…');
+    const tess=await loadOCR();
+    worker=await tess.createWorker('eng',1,{logger: m => {
+      if(m && m.status && typeof m.progress==='number') showMessage(`${m.status}: ${Math.round(m.progress*100)}%`);
+    }});
+    showMessage('Tekst op etiket herkennen…');
+    const {data}=await worker.recognize(await prepareImage(file));
+    const text=(data && data.text || '').trim();
+    if(!text) {showMessage('Geen leesbare tekst gevonden. Probeer een scherpere foto van het etiket.');return;}
+    byId('ocrRaw').value=text;
+    results.hidden=false;
+    parseText();
+    showMessage('✓ Tekst gevonden. Controleer de voorgestelde wijngegevens.');
+  } catch(err) {
+    showMessage('Herkenning niet gelukt: '+(err && err.message ? err.message : 'onbekende fout'));
+  } finally {
+    if(worker) { try {await worker.terminate();} catch(e) {} }
+    busy=false;byId('recognizeLabel').disabled=false;
+  }
+});
+function suggested() {
+  return {
+    name: byId('ocrName').value.trim(),
+    vintage:byId('ocrVintage').value.trim(),
+    winery:byId('ocrWinery').value.trim(),
+    grapes:byId('ocrGrapes').value.trim()
+  };
+}
+byId('ocrApply').addEventListener('click', () => {
+  const proposed=suggested(), f=byId('wineForm');
+  if (!proposed.name && !proposed.vintage && !proposed.winery && !proposed.grapes) {byId('ocrHint').textContent='Geen bruikbare gegevens om over te nemen.';return;}
+  const assign = (field,value) => {
+    if(value) f.elements.namedItem(field).value=value;
+  };
+  assign('name',proposed.name);
+  if (/^(19\d\d|20\d\d)$/.test(proposed.vintage)) assign('vintage',proposed.vintage);
+  assign('winery',proposed.winery);
+  assign('grapes',proposed.grapes);
+  byId('ocrHint').textContent='Overgenomen in het wijnformulier. Controleer en tik onderaan op Opslaan. Andere velden zijn behouden.';
+});
+byId('ocrSearch').addEventListener('click',() => {
+  const p=suggested();
+  const lookup=byId('quickLookup');
+  lookup.value=[p.name,p.vintage].filter(Boolean).join(' ');
+  lookup.dispatchEvent(new Event('input',{bubbles:true}));
+  byId('lookupButton').click();
+  byId('ocrHint').textContent='Bovenaan het formulier staan eventuele overeenkomsten uit je Vivino-bibliotheek. Kies er één en controleer de jaargang.';
+  byId('lookupResults').scrollIntoView({block:'nearest',behavior:'smooth'});
+});
+})();
+</script>
+<script>
+/* Online zoeken V4. Productaanvulling is expliciet en wijzigt uitsluitend lege velden. */
+(() => {
+'use strict';
+const el= id => document.getElementById(id);
+const f=el('wineForm');
+const state=el('onlineStatus');
+const results=el('onlineMatches');
+let found=[];
+let run=0;
+const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const tokens=s => norm(s).split(' ').filter(x=>x.length>2);
+const grapeNames=['Cabernet Sauvignon','Cabernet Franc','Merlot','Pinot Noir','Pinot Grigio','Pinot Gris','Chardonnay','Sauvignon Blanc','Syrah','Shiraz','Grenache','Garnacha','Tempranillo','Sangiovese','Nebbiolo','Barbera','Primitivo','Malbec','Riesling','Viognier','Montepulciano','Corvina','Glera','Chenin Blanc','Albariño','Touriga Nacional','Zinfandel','Petit Verdot','Carménère'];
+function productStr(p,keys){for(const k of keys){const v=p[k];if(typeof v==='string'&&v.trim())return v.trim();}return '';}
+function safeURL(raw) {try {const u=new URL(raw);return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
+function itemData(p) {
+ const name=productStr(p,['product_name','product_name_fr','product_name_en','generic_name']);
+ const winery=productStr(p,['brands']);
+ const details=[name,p.generic_name||''].join(' ');
+ const time=details.match(/\b(?:19[5-9]\d|20\d\d)\b/);
+ const origin=productStr(p,['origins']); // Alleen producent-vermeldingen; geen verkooplanden.
+ const grapes=grapeNames.filter(g=>new RegExp('\\b'+norm(g).replace(/ /g,'\\s+')+'\\b').test(norm(p.ingredients_text||''))).join(', ');
+ const ct=norm(p.categories||'');
+ const type = /sparkling|mousser|champagne|prosecco|cava|spumante/.test(ct)?'Mousserend':/rose|rosado/.test(ct)?'Rosé':/white wine|vin blanc|vino blanco|vinho branco/.test(ct)?'Wit':/red wine|vin rouge|vino tinto|vinho tinto/.test(ct)?'Rood':'';
+ return {name,winery,vintage:time?time[0]:'',grapes,type,origin,code:p.code||'',url:safeURL(p.url|| (p.code?'https://world.openfoodfacts.org/product/'+encodeURIComponent(p.code):''))};
+}
+function relevance(p,query) {
+ const selected=tokens(query);if(!selected.length)return 0;
+ const text=norm([p.product_name,p.brands,p.generic_name].join(' '));
+ let hits=selected.filter(x=>text.includes(x)).length;
+ return hits/selected.length;
+}
+function make(tag, txt, cls) {const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
+function fromForm() {
+ let name=f.elements.namedItem('name').value.trim();let winery=f.elements.namedItem('winery').value.trim();
+ el('onlineQuery').value=[name,winery].filter(Boolean).join(' ');
+ state.textContent='Zoekterm overgenomen. Klik op Zoek online.';
+}
+el('onlineFromForm').addEventListener('click',fromForm);
+el('onlineFind').addEventListener('click', async () => {
+ const query=el('onlineQuery').value.trim();
+ if(query.length<3){state.textContent='Vul minstens 3 tekens in.';return;}
+ const ticket=++run;
+ const btn=el('onlineFind');btn.disabled=true;
+ results.replaceChildren(); found=[];
+ state.textContent='Open Food Facts doorzoeken…';
+ try{
+  // De officieel beschreven volledige-tekstzoekfunctie is de oudere V1-route.
+  const params=new URLSearchParams({action:'process',search_terms:query,search_simple:'1',json:'1',page_size:'30'});
+  const url='https://world.openfoodfacts.org/cgi/search.pl?'+params;
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);
+  let response;
+  try{response=await fetch(url,{signal:controller.signal,mode:'cors'});}finally{clearTimeout(timer);}
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();
+  if(ticket!==run)return;
+  found=(Array.isArray(data.products)?data.products:[]).filter(p=>relevance(p,query)>=0.34).sort((a,b)=>relevance(b,query)-relevance(a,query)).slice(0,12);
+  if(!found.length){state.textContent='Geen voldoende overeenkomstige producten gevonden. Je kunt verder handmatig invullen of de zoekterm verkorten.';return;}
+  state.textContent=found.length+' mogelijke product(en). Kies alleen de exacte wijn en controleer de jaargang.';
+  found.forEach((p,index)=>{
+   const record=itemData(p), card=make('div',undefined,'wine');card.style.alignItems='flex-start';
+   const left=make('div');left.style.minWidth='0';
+   left.append(make('strong',record.name||'Naam ontbreekt'));
+   left.append(make('p',[record.winery,record.vintage,record.grapes].filter(Boolean).join(' · ') || 'Geen extra wijninformatie','muted'));
+   const notes=make('p','Bron: Open Food Facts. Gegevens kunnen onvolledig of voor een andere jaargang zijn.','muted');left.append(notes);
+   if(record.url){const link=make('a','Controleer bron ↗');link.href=record.url;link.target='_blank';link.rel='noopener noreferrer';left.append(link);}
+   const actions=make('div');const b=make('button','Alleen lege velden aanvullen','primary');b.type='button';
+   b.dataset.onlineIndex=String(index);b.style.maxWidth='155px';actions.append(b);
+   card.append(left,actions);results.append(card);
+  });
+ }catch(error){if(ticket!==run)return;state.textContent='Online zoeken mislukt ('+(error.name==='AbortError'?'verbinding verlopen':'verbinding/CORS of dienst niet beschikbaar')+'). Probeer opnieuw of vul handmatig in.';}
+ finally{if(ticket===run)btn.disabled=false;}
+});
+results.addEventListener('click',e=>{
+ const button=e.target.closest('[data-online-index]');if(!button)return;
+ const product=found[Number(button.dataset.onlineIndex)];if(!product)return;
+ const d=itemData(product);
+ const currentName=f.elements.namedItem('name').value.trim();
+ const existingVintage=f.elements.namedItem('vintage').value.trim();
+ if(existingVintage&&d.vintage&&existingVintage!==d.vintage){
+  state.textContent='Jaargangen verschillen ('+existingVintage+' tegenover '+d.vintage+'). Er is niets aangepast. Selecteer exact dezelfde jaargang.';return;
+ }
+ // Een verschil in wijnnaam wordt nooit stilzwijgend overschreven; lege velden zijn wel veilig te herstellen na expliciete keuze.
+ const fields={name:d.name,winery:d.winery,vintage:d.vintage,grapes:d.grapes,type:d.type};
+ let added=[];
+ for(let [key,value] of Object.entries(fields)){
+  const field=f.elements.namedItem(key);
+  if(!field||!value)continue;
+  if(key==='type' && field.value!=='Overig')continue; // Standaard 'Rood' telt niet als ontbrekende type-waarde.
+  if(key==='vintage' && !/^(19\d{2}|20\d{2})$/.test(String(value)))continue;
+  if(!String(field.value||'').trim()) {field.value=value;added.push(key);}
+ }
+ // 'origin' is niet gelijk aan regio of land van productie; bewust niets naar die velden kopiëren.
+ state.textContent=added.length?'Aangevuld: '+added.join(', ')+'. Controleer het formulier voordat je opslaat.':'Geen lege, betrouwbaar ingevulde velden gevonden. Bestaande waarden zijn niet gewijzigd.';
+});
+el('editDialog').addEventListener('close',()=>{++run;found=[];results.replaceChildren();el('onlineQuery').value='';state.textContent='Vul eerst wijnnaam en eventueel wijnhuis in.';});
+})();
+</script>
+</body></html>
