@@ -285,7 +285,30 @@ el('onlineFind').addEventListener('click', async () => {
    b.dataset.onlineIndex=String(index);b.style.maxWidth='155px';actions.append(b);
    card.append(left,actions);results.append(card);
   });
- }catch(error){if(ticket!==run)return;state.textContent='Online zoeken mislukt ('+(error.name==='AbortError'?'verbinding verlopen':'verbinding/CORS of dienst niet beschikbaar')+'). Probeer opnieuw of vul handmatig in.';}
+}catch(error){
+  if(ticket!==run)return;
+
+  state.textContent =
+    'Automatisch zoeken is niet beschikbaar. ' +
+    'Je kunt de zoekresultaten rechtstreeks bekijken.';
+
+  results.replaceChildren();
+
+  const link = document.createElement('a');
+  link.href =
+    'https://world.openfoodfacts.org/cgi/search.pl?' +
+    new URLSearchParams({
+      search_terms: query,
+      search_simple: '1',
+      action: 'process'
+    });
+
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = '🔎 Bekijk online zoekresultaten';
+
+  results.appendChild(link);
+}
  finally{if(ticket===run)btn.disabled=false;}
 });
 results.addEventListener('click',e=>{
